@@ -23,7 +23,7 @@ public_users.post("/register", (req,res) => {
 
 // Get the book list available in the shop
 public_users.get('/',function (req, res) {
-  return res.status(200).send(JSON.stringify(books, null, 4));
+  return res.status(200).type('application/json').send(JSON.stringify(books, null, 4));
 });
 
 // Get book details based on ISBN
@@ -31,7 +31,7 @@ public_users.get('/isbn/:isbn',function (req, res) {
   const isbn = req.params.isbn;
   const book = books[isbn];
   if (book) {
-    return res.status(200).send(JSON.stringify(book, null, 4));
+    return res.status(200).type('application/json').send(JSON.stringify(book, null, 4));
   }
   return res.status(404).json({ message: `No book found with ISBN ${isbn}` });
  });
@@ -45,7 +45,7 @@ public_users.get('/author/:author',function (req, res) {
     .map((isbn) => ({ isbn: isbn, title: books[isbn].title, reviews: books[isbn].reviews }));
 
   if (booksbyauthor.length > 0) {
-    return res.status(200).send(JSON.stringify({ booksbyauthor }, null, 4));
+    return res.status(200).type('application/json').send(JSON.stringify({ booksbyauthor }, null, 4));
   }
   return res.status(404).json({ message: `No books found by author ${author}` });
 });
@@ -58,7 +58,7 @@ public_users.get('/title/:title',function (req, res) {
     .map((isbn) => ({ isbn: isbn, author: books[isbn].author, reviews: books[isbn].reviews }));
 
   if (booksbytitle.length > 0) {
-    return res.status(200).send(JSON.stringify({ booksbytitle }, null, 4));
+    return res.status(200).type('application/json').send(JSON.stringify({ booksbytitle }, null, 4));
   }
   return res.status(404).json({ message: `No books found with title ${title}` });
 });
@@ -69,7 +69,7 @@ public_users.get('/review/:isbn',function (req, res) {
   if (!books[isbn]) {
     return res.status(404).json({ message: `No book found with ISBN ${isbn}` });
   }
-  return res.status(200).send(JSON.stringify(books[isbn].reviews, null, 4));
+  return res.status(200).type('application/json').send(JSON.stringify(books[isbn].reviews, null, 4));
 });
 
 

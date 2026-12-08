@@ -31,10 +31,16 @@ regd_users.post("/login", (req,res) => {
     return res.status(401).json({ message: "Invalid login. Check your username and password" });
   }
 
-  // Sign a JWT for this user and keep it in the session for the /customer/auth/* routes
-  const accessToken = jwt.sign({ username: username }, 'access', { expiresIn: 60 * 60 });
-  req.session.authorization = { accessToken, username };
-  return res.status(200).json({ message: "Customer successfully logged in" });
+  // Start a fresh session on login (prevents session fixation), then keep a signed JWT
+  // in it for the /customer/auth/* routes
+  req.session.regenerate((err) => {
+    if (err) {
+      return res.status(500).json({ message: "Could not start a session. Please try again" });
+    }
+    const accessToken = jwt.sign({ username: username }, 'access', { expiresIn: 60 * 60 });
+    req.session.authorization = { accessToken, username };
+    return res.status(200).json({ message: "Customer successfully logged in" });
+  });
 });
 
 // Add a book review
